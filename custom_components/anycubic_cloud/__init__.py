@@ -15,6 +15,7 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import AnycubicCloudDataUpdateCoordinator
+from .octoprint import async_setup_octoprint
 from .panel import async_register_panel, async_unregister_panel
 from .services import SERVICES
 
@@ -35,6 +36,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             service(hass).async_call_service,
             service.schema,
         )
+
+    async_setup_octoprint(hass)
 
     hass.http.register_view(
         AnycubicCameraStreamView(hass.data[DATA_CAMERA_COMPONENT])
