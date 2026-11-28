@@ -1142,6 +1142,32 @@ stream still refuses to start, close the slicer or the app and try again.
 
 ---
 
+## 🔌 Print from a slicer (OctoPrint-compatible API)
+
+Home Assistant can look like an OctoPrint server, so OrcaSlicer, PrusaSlicer, PrintGuard and similar
+tools can send a file to the printer, watch it and pause or cancel it. It works in LAN mode and over
+the cloud.
+
+| Field | Value |
+|---|---|
+| Host type | `OctoPrint` (OrcaSlicer: `Octo/Klipper`) |
+| Host | `http://<home-assistant>:8123/api/anycubic_cloud/octoprint` |
+| API key | a Home Assistant long-lived access token (Profile, Security) of an **administrator** |
+
+With more than one printer, add the printer's id or name: `.../octoprint/<printer id or name>`.
+
+Supported: the calls behind the slicer's **Test** button; `GET /api/printer` and `GET /api/job`
+(state, temperatures, progress); `POST /api/files/local` with `print=true` (**Upload and Print**: the
+file is sent and started, and refused if the printer is busy); `POST /api/job` with `cancel` and
+`pause` (pause, resume, toggle); `POST /api/printer/tool` and `/bed` to set a target temperature; and
+the camera, advertised in `/api/settings` as the printer's own stream (for example
+`http://<printer>:18088/flv`, straight to the printer, so a tool needs no token for it). The camera is
+only known over the local connection. A token that is not an administrator's can read the state but
+cannot upload or control.
+
+Not supported: **Upload** without printing (the library can only send a file to print it), starting a
+stored file (use the `print_local_file` action), and file listing and deletion.
+
 ## 🎮 Controlling the printer
 
 Anycubic's own slicer can preheat a cold printer, jog the axes and set the fans. None of
